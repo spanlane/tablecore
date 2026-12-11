@@ -7,7 +7,9 @@ extern crate alloc;
 
 pub mod column;
 pub mod dirty;
+pub mod filter;
 pub mod header;
+pub mod sort;
 pub mod state;
 pub mod value;
 
@@ -17,7 +19,15 @@ pub use column::{
     UniqueValuesFn,
 };
 pub use dirty::TableDirtyFlags;
+pub use filter::{
+    FilterPassMatrix, FilteredResult, ResolvedFilterValue, auto_remove_filter_value,
+    evaluate_filters, resolve_filter_value,
+};
 pub use header::{HeaderCell, HeaderGroup, build_header_groups};
+pub use sort::{
+    compare_alphanumeric, compare_basic, compare_datetime, compare_text, compute_toggled_sorting,
+    next_sorting_order, resolve_first_sort_dir, sort_row_indices,
+};
 pub use state::{
     ColumnFilter, ColumnFiltersState, ColumnSort, ColumnVisibilityState, FilterValue,
     PaginationState, RowSelectionState, SortDirection, SortingState, TableState,

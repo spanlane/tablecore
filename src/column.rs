@@ -666,6 +666,23 @@ impl<T> ColumnDef<T> {
     }
 }
 
+/// Configures how the total page count is determined for pagination.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum PageCountOption {
+    /// Compute page count automatically from `row_count` and `page_size`.
+    #[default]
+    Auto,
+    /// Use an explicitly known total page count (typical in server-side pagination).
+    Known(usize),
+    /// Total page count is unknown (e.g. cursor/infinite server pagination).
+    ///
+    /// In this mode `page_count()` returns `None`, `can_next_page()` returns `true`,
+    /// `can_last_page()` returns `false`, `last_page()` is a no-op, and
+    /// `set_page_index()` is unclamped.
+    Unknown,
+}
+
 /// Table-level configuration options.
 pub struct TableOptions<T> {
     /// If `true`, filtering is handled externally (server-side) and the filter stage is bypassed.
@@ -674,8 +691,8 @@ pub struct TableOptions<T> {
     pub manual_sorting: bool,
     /// If `true`, pagination is handled externally (server-side) and the page slice stage is bypassed.
     pub manual_pagination: bool,
-    /// Optional externally known page count (used in manual pagination mode).
-    pub page_count: Option<usize>,
+    /// Controls how total page count is resolved (`Auto`, `Known(n)`, or `Unknown`).
+    pub page_count: PageCountOption,
     /// Optional externally known total row count (used in manual pagination mode).
     pub row_count: Option<usize>,
     /// Enables sorting across the table (default `true`).
@@ -721,7 +738,7 @@ impl<T> Default for TableOptions<T> {
             manual_filtering: false,
             manual_sorting: false,
             manual_pagination: false,
-            page_count: None,
+            page_count: PageCountOption::Auto,
             row_count: None,
             enable_sorting: true,
             enable_multi_sort: true,
@@ -827,10 +844,24 @@ impl<T> TableOptions<T> {
         self
     }
 
-    /// Sets `page_count`.
+    /// Sets a known `page_count` (`PageCountOption::Known(page_count)`).
     #[inline]
     pub fn with_page_count(mut self, page_count: usize) -> Self {
-        self.page_count = Some(page_count);
+        self.page_count = PageCountOption::Known(page_count);
+        self
+    }
+
+    /// Marks the total page count as unknown (`PageCountOption::Unknown`).
+    #[inline]
+    pub fn with_unknown_page_count(mut self) -> Self {
+        self.page_count = PageCountOption::Unknown;
+        self
+    }
+
+    /// Sets `page_count` directly via [`PageCountOption`].
+    #[inline]
+    pub fn with_page_count_option(mut self, page_count: PageCountOption) -> Self {
+        self.page_count = page_count;
         self
     }
 

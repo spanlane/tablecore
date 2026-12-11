@@ -1,4 +1,2 @@
-#[test]
-fn tablecore_compiles() {
-    let _ = 1 + 1;
-}
+mod column_and_header_test;
+mod value_and_state_test;

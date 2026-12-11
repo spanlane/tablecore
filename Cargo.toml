@@ -1,0 +1,37 @@
+[package]
+name = "tablecore"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/spanlane/tablecore"
+homepage = "https://github.com/spanlane/tablecore"
+documentation = "https://docs.rs/tablecore"
+authors = ["SpanLane Contributors"]
+readme = "README.md"
+autotests = false
+description = "Pure Rust, #![no_std]+alloc UI- and runtime-agnostic headless data-table engine (sorting, filtering, faceting, pagination, selection, visibility, header groups)."
+keywords = ["table", "datagrid", "headless", "no-std", "tanstack"]
+categories = ["gui", "web-programming", "data-structures", "no-std"]
+exclude = ["AGENTS.md", ".github/**", "release-plz.toml"]
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[features]
+default = ["std"]
+std = ["serde?/std"]
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1.0", default-features = false, features = ["alloc", "derive"], optional = true }
+
+[dev-dependencies]
+serde_json = "1.0"
+
+[[test]]
+name = "all"
+path = "tests/all.rs"
